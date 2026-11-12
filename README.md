@@ -13,7 +13,11 @@ Material docente de la asignatura **Sistemas Informáticos Industriales** de la 
 ## 📖 Descripción
 
 Práctica 1 Sistemas Informaticos Industriales
+Juego del Tenis Teclas de Control y Actualizar Git-hub
 Jiahao Li Huang
+
+Práctica 2: comunicación mediante una FIFO entre tenis y logger.
+Logger muestra lso puntos y a los 3 puntos se cierra
 
 ---
 

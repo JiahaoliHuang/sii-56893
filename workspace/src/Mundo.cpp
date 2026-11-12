@@ -5,10 +5,14 @@
 #include "Mundo.h"
 #include "glut.h"
 
+#include <sys/mman.h>
+
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
+#include <fcntl.h>
+#include <unistd.h>
 
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
@@ -16,12 +20,18 @@
 
 CMundo::CMundo()
 {
+	fd_fifo= -1;
+	pdatos=nullptr;
 	Init();
 }
 
 CMundo::~CMundo()
 {
-
+	if(fd_fifo !=-1){
+	close(fd_fifo);
+	}
+	if(pdatos!=nullptr){munmap(pdatos,sizeof(DatosMemCompartida));unlink("/tmp/datosBot");
+	}
 }
 
 void CMundo::InitGL()
@@ -110,6 +120,7 @@ void CMundo::OnDraw()
 	////////////////////////////
 
 	//Al final, cambiar el buffer
+
 	glutSwapBuffers();
 }
 
@@ -135,6 +146,9 @@ void CMundo::OnTimer(int value)
 		esfera.velocidad.x=2+2*rand()/(float)RAND_MAX;
 		esfera.velocidad.y=2+2*rand()/(float)RAND_MAX;
 		puntos2++;
+		char msg[100];
+		sprintf(msg,"Jugador 2 obtiene 1 punto, del total de %d puntos.\n",puntos2);
+		write(fd_fifo,msg,strlen(msg));
 	}
 
 	if(fondo_dcho.Rebota(esfera))
@@ -144,6 +158,28 @@ void CMundo::OnTimer(int value)
 		esfera.velocidad.x=-2-2*rand()/(float)RAND_MAX;
 		esfera.velocidad.y=-2-2*rand()/(float)RAND_MAX;
 		puntos1++;
+
+		char msg[100];
+		sprintf(msg, "Jugador 1 marca 1 punto, lleva un total de %d puntos.\n", puntos1);
+		write(fd_fifo, msg, strlen(msg));
+	}
+
+
+	pdatos->esfera=esfera;
+	pdatos->raqueta1=jugador1;
+	
+	if(pdatos->accion==1){
+	OnKeyboardDown('w',0,0);
+	}
+	else if(pdatos->accion==-1){
+	OnKeyboardDown('s',0,0);
+	}
+	else{
+	jugador1.velocidad.y=0;
+	}
+
+	if(puntos1>=3||puntos2>=3){
+	exit(0);
 	}
 
 }
@@ -192,4 +228,26 @@ void CMundo::Init()
 	jugador2.g=0;
 	jugador2.x1=6;jugador2.y1=-1;
 	jugador2.x2=6;jugador2.y2=1;
-}
+	
+	puntos1=0;
+	puntos2=0;
+	pdatos=NULL;
+	fd_fifo=open("/tmp/fifotenis",O_WRONLY);
+	
+	int fd_mem = open("/tmp/datosBot",O_RDWR | O_CREAT | O_TRUNC, 0600);
+
+    	ftruncate(fd_mem, sizeof(DatosMemCompartida));
+
+    	void* direccion = mmap(NULL,sizeof(DatosMemCompartida),PROT_READ | PROT_WRITE,MAP_SHARED,fd_mem,0);
+
+
+    	close(fd_mem);
+	
+    	pdatos = (DatosMemCompartida*)direccion;
+
+    	pdatos->esfera = esfera;
+    	pdatos->raqueta1 = jugador1;
+ 	pdatos->accion = 0;
+
+}	
+	
