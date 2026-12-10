@@ -1,0 +1,6 @@
+/home/jiahaol/sii-56893/workspace/src/CMakeFiles/cliente.dir
+/home/jiahaol/sii-56893/workspace/src/CMakeFiles/servidor.dir
+/home/jiahaol/sii-56893/workspace/src/CMakeFiles/bot.dir
+/home/jiahaol/sii-56893/workspace/src/CMakeFiles/logger.dir
+/home/jiahaol/sii-56893/workspace/src/CMakeFiles/edit_cache.dir
+/home/jiahaol/sii-56893/workspace/src/CMakeFiles/rebuild_cache.dir
